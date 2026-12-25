@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Calibre InterfaceAction & 5-tab management dialog for Cloud Format Sync 0.9.7."""
+"""Calibre InterfaceAction & 5-tab management dialog for Cloud Format Sync 0.9.8."""
 import datetime
 import os
 import time
@@ -187,7 +187,7 @@ QProgressBar::chunk {
 class CloudFormatSyncAction(InterfaceAction):
     name = 'Cloud Format Sync'
     action_spec = ('Cloud Format Sync', None,
-                   '单击立即同步当前书库；右侧下拉打开同步详情、设置与分书库方案 (0.9.7)', None)
+                   '单击立即同步当前书库；右侧下拉打开同步详情、设置与分书库方案 (0.9.8)', None)
     # Left click runs the sync immediately; the arrow opens our menu.
     popup_type = QToolButton.MenuButtonPopup
     # DB events raised by Calibre's background workers (including our own sync
@@ -885,7 +885,7 @@ class CloudFormatSyncAction(InterfaceAction):
             self._active_dialog.refresh_history()
             self._active_dialog.finish_progress(dialog_text, dialog_value)
         if not quiet:
-            QMessageBox.information(self.gui, 'Cloud Format Sync 0.9.7', text)
+            QMessageBox.information(self.gui, 'Cloud Format Sync 0.9.8', text)
         self._status_message('Cloud Format Sync：' + dialog_text, 5000)
 
     def _finish_taskbar(self, state: str):
@@ -986,7 +986,7 @@ class SyncDialog(QDialog):
         QDialog.__init__(self, gui)
         self.gui = gui
         self.plugin = plugin
-        self.setWindowTitle('Cloud Format Sync 0.9.7 · 云端同步引擎')
+        self.setWindowTitle('Cloud Format Sync 0.9.8 · 云端同步引擎')
         self.resize(880, 760)
         self.setStyleSheet(DIALOG_QSS)
 

@@ -10,7 +10,7 @@ class CloudFormatSyncPlugin(InterfaceActionBase):
     )
     supported_platforms = ['windows', 'osx', 'linux']
     author = 'qishan'
-    version = (0, 9, 7)
+    version = (0, 9, 8)
     minimum_calibre_version = (5, 0, 0)
     actual_plugin = 'calibre_plugins.cloud_format_sync.ui:CloudFormatSyncAction'
 

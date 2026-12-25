@@ -1,5 +1,16 @@
-Cloud Format Sync 0.9.7 · 完整三方云端同步引擎升级说明
+Cloud Format Sync 0.9.8 · 完整三方云端同步引擎升级说明
 ==================================================
+
+零、0.9.8 修复：WebDAV 下载 HTTP 401
+1. 根因：0.9.1 把 WebDAV 下载改成流式读取后，WebDAVClient._open_stream 直接走
+   HttpClient.request('GET', ...)（为了拿到流做 Range 续传与边下边哈希），这条路径
+   绕过了 _request()，只带了 Range，没有带 Authorization。于是 PROPFIND/PUT 认证正常，
+   但真实 WebDAV 服务器（坚果云等）对匿名 GET 返回 HTTP 401。所有 remote-only/远端已修改
+   需要下载的项都会失败，出现“WebDAV 下载认证失败：HTTP 401”。
+2. 修复：_open_stream 自己调用 _auth_header() 并在有用户名/密码时加 Basic Authorization
+   头；首次 GET 与断点续传的 Range GET 都走这一路径。下载认证失败的错误提示保留。
+3. 回归：tests/test_webdav.py 的 mock 增加 EXPECT_USER 场景——正确密码带认证头下载成功，
+   错误密码 GET 抛 AuthError（覆盖 PROPFIND/PUT/GET 三类请求的认证一致性）。
 
 零、0.9.7 更新：账号设置 / 书库方案分离，一个书库可同时启用多个存储方案
 1. 修复「储存后端选择后下面选项不自动变」：
@@ -225,7 +236,7 @@ Cloud Format Sync 0.9.7 · 完整三方云端同步引擎升级说明
 
 三、安装与升级步骤
 1. 在 Calibre 中打开「首选项 → 插件 → 从文件加载插件」。
-2. 选择 Cloud_Format_Sync_0.9.7.zip 并重启 Calibre（覆盖安装 0.9.6 即可）。
+2. 选择 Cloud_Format_Sync_0.9.8.zip 并重启 Calibre（覆盖安装 0.9.7 即可）。
 3. 打开工具栏「Cloud Format Sync」，在「同步与状态」与「格式与规则」中确认配置并点击「保存设置」。
 4. 若使用个人 OneDrive 账号，可直接点击「连接账号」使用默认配置；若使用工作/学校账号或准备公开发布，请勾选自定义并填写您在 Microsoft Entra 注册的公共客户端应用 ID。
 

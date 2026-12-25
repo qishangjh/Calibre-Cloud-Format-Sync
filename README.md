@@ -1,6 +1,6 @@
 # Cloud Format Sync for Calibre
 
-**作者：qishan** · 当前版本：**0.9.7**
+**作者：qishan** · 当前版本：**0.9.8**
 
 一个 Calibre 插件：把书库中的电子书格式在本地与云端之间做三方同步（`本地 / 上次基线 / 云端`）。
 
@@ -29,17 +29,17 @@
 | 8 | `scheduler.py` | 防抖/定时/单飞/排队补跑；优先 Calibre `ThreadedJob`，否则后台线程回退。 |
 | 9 | `ui.py` | 工具栏动作 `CloudFormatSyncAction`、五页窗口 `SyncDialog`、方案编辑 `SchemeConfigDialog`、单书规则 `BookRulesDialog`。 |
 | 10 | `taskbar_progress.py` | Windows `ITaskbarList3`（纯 ctypes）任务栏进度；非 Windows/失败时静默 no-op。 |
-| 11 | `README.txt` | 从 0.7.0 到 0.9.7 的完整功能与版本变更记录（找“为什么这样写”的历史原因）。 |
+| 11 | `README.txt` | 从 0.7.0 到 0.9.8 的完整功能与版本变更记录（找“为什么这样写”的历史原因）。 |
 
 ### 1.2 必须知道的事实
 
 - **没有第三方依赖**：只用 Python 标准库 + Calibre 自带 PyQt/DB API。`onedrive.py` 用 `http.client`，`taskbar_progress.py` 用 ctypes COM。
-- **源码是扁平插件包**：仓库根目录的全部 `.py`、`README.txt`、`plugin-import-name-cloud_format_sync.txt` 就是 Calibre 插件 zip 的顶层内容；`dist/Cloud_Format_Sync_0.9.7.zip` 是可直接安装的发布包。
+- **源码是扁平插件包**：仓库根目录的全部 `.py`、`README.txt`、`plugin-import-name-cloud_format_sync.txt` 就是 Calibre 插件 zip 的顶层内容；`dist/Cloud_Format_Sync_0.9.8.zip` 是可直接安装的发布包。
 - **模块导入名**是 `calibre_plugins.cloud_format_sync`（不是仓库目录名）。插件内部互相用相对导入 `from .xxx import ...`。
 - **不要提交真实凭据**：`%APPDATA%/calibre/plugins/cloud_format_sync.json` 会包含 OneDrive token、WebDAV 密码。仓库和 README 都不应包含真实配置；测试也只用 mock。
 - **不要把 Qt/Calibre 依赖带进 `storage_base.py` / `models.py`**：它们被普通 CPython 测试直接 import；`config.py` 才会 import `qt.core`。
 - **改动后至少做**：`python -m py_compile *.py`；用 `calibre-debug -e script.py` 在 Calibre 运行时里 import 一次 `ui`；重新打包 `dist`；真实书库做一次工具栏立即同步 + 多方案 + 取消测试。
-- **不要只改 README 里的设计而不改实现**：本文件描述的是 0.9.7 的行为，新增/修改逻辑时同步更新对应小节。
+- **不要只改 README 里的设计而不改实现**：本文件描述的是 0.9.8 的行为，新增/修改逻辑时同步更新对应小节。
 
 ---
 
@@ -111,8 +111,8 @@ SyncScheduler.failed   → _on_sync_failed   → 错误提示/任务栏 error
 | `scheduler.py` | 同步调度 | `SyncScheduler`、信号 `progress/finished/failed/running_changed/rerun_requested` |
 | `ui.py` | 全部 UI 与插件控制器 | `CloudFormatSyncAction`、`SyncDialog`、`SchemeConfigDialog`、`BookRulesDialog` |
 | `taskbar_progress.py` | Windows 任务栏按钮 | `TaskbarProgress` 包装 `ITaskbarList3::SetProgressState/SetProgressValue` |
-| `README.txt` | 历史版本说明 | 安装、0.7.0→0.9.7 的功能/修复/性能记录 |
-| `dist/Cloud_Format_Sync_0.9.7.zip` | 可安装包 | 与根目录源码一一对应（15 个文件） |
+| `README.txt` | 历史版本说明 | 安装、0.7.0→0.9.8 的功能/修复/性能记录 |
+| `dist/Cloud_Format_Sync_0.9.8.zip` | 可安装包 | 与根目录源码一一对应（15 个文件） |
 
 ### `config.py` 配置模型
 
@@ -135,7 +135,7 @@ SyncScheduler.failed   → _on_sync_failed   → 错误提示/任务栏 error
 - 同步策略：`sync_direction`、`delete_policy`、`conflict_policy`、`selected_formats`、`auto_sync`、`auto_import_remote`、`format_folders`、`author_folders`、`trash_days`、`delete_protect_count`、`delete_protect_ratio`、`scan_interval_minutes`、`book_rules`。
 - 旧标量字段（迁移/回退）：`target_type`、`destination`、`onedrive_path`、`webdav_path`、`s3_prefix`。
 
-**多存储方案（0.9.7 核心）**
+**多存储方案（0.9.7 引入）**
 
 ```python
 library_profiles[library_id]['storage_schemes'] = [
@@ -308,7 +308,7 @@ library_profiles[library_id]['storage_schemes'] = [
 
 ## 8. 安装与使用
 
-1. 安装：`dist/Cloud_Format_Sync_0.9.7.zip` → Calibre → 首选项 → 插件 → 从文件加载插件 → 重启。
+1. 安装：`dist/Cloud_Format_Sync_0.9.8.zip` → Calibre → 首选项 → 插件 → 从文件加载插件 → 重启。
 2. **首次配置**：工具栏 `Cloud Format Sync` 右侧下拉箭头：
    - `账号设置（OneDrive / WebDAV）…`：全局账号、OneDrive 设备码授权（或自定义 Entra 客户端 ID）、WebDAV 服务器/用户名/密码。
    - `当前书库同步方案与设置…` → 第一页「本库同步方案」：可添加 OneDrive / WebDAV / 本地目录方案；一个书库可同时勾选多个；策略（方向/删除/冲突）在下方选择；第三页「格式与规则」勾选格式、自动同步等；点击底部「保存设置」。
@@ -333,6 +333,6 @@ library_profiles[library_id]['storage_schemes'] = [
 
 ## 10. 版本与发布
 
-- 当前 `__init__.py` 的 `version = (0, 9, 7)`，`author = 'qishan'`。
-- 发布前检查：语法门（Python 3.10/3.11/3.12 AST 兼容）、mock 测试全绿、`dist/Cloud_Format_Sync_0.9.7.zip` 与根目录源码一致、README/README.txt 更新、版本号与 git tag/commit 对应。
-- 完整历次变更见 `README.txt`（0.7.0 基础能力 → 0.9.0 分书库/详细设置 → 0.9.1 性能 → 0.9.2 导入显示/404 修复 → 0.9.3 导入命名/进度/任务栏 → 0.9.4–0.9.5 Calibre Jobs（修正 `job_manager`）→ 0.9.6 工具栏立即同步+下拉菜单 → 0.9.7 账号/书库方案分离+多方案）。
+- 当前 `__init__.py` 的 `version = (0, 9, 8)`，`author = 'qishan'`。
+- 发布前检查：语法门（Python 3.10/3.11/3.12 AST 兼容）、mock 测试全绿、`dist/Cloud_Format_Sync_0.9.8.zip` 与根目录源码一致、README/README.txt 更新、版本号与 git tag/commit 对应。
+- 完整历次变更见 `README.txt`（0.7.0 基础能力 → 0.9.0 分书库/详细设置 → 0.9.1 性能 → 0.9.2 导入显示/404 修复 → 0.9.3 导入命名/进度/任务栏 → 0.9.4–0.9.5 Calibre Jobs（修正 `job_manager`）→ 0.9.6 工具栏立即同步+下拉菜单 → 0.9.7 账号/书库方案分离+多方案 → 0.9.8 WebDAV 下载流补上 Basic 认证头，修复真实服务器 HTTP 401）。

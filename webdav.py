@@ -450,6 +450,12 @@ class WebDAVClient(StorageAdapter):
     def _open_stream(self, remote_path, range_start, cancel_event=None):
         url = self._url(self._segments(remote_path))
         headers = {}
+        auth = self._auth_header()
+        if auth:
+            # This streaming path bypasses _request(), so it must attach Basic
+            # auth itself. Real servers (Jianguoyun etc.) reject an anonymous
+            # GET with HTTP 401 even though PROPFIND/PUT authenticated fine.
+            headers['Authorization'] = auth
         if range_start:
             headers['Range'] = 'bytes=%d-' % range_start
         return self._http.request('GET', url, headers=headers, timeout=self.timeout,
